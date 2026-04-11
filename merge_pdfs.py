@@ -7,7 +7,8 @@ Usage:
 If no directory is given, all category directories are processed.
 
 Modes:
-    all     – merge every PDF into a single file (default)
+    all     – merge every PDF into a single file (default); files without a
+              parseable year are still included
     year    – one compiled PDF per calendar year
     decade  – one compiled PDF per decade (1990s, 2000s, …)
 
@@ -166,15 +167,17 @@ def _group_pdfs(src_dir: str, mode: str) -> tuple[dict[str, list[str]], list[str
         if not fname.lower().endswith(".pdf"):
             continue
         year = extract_year(fname)
-        if year is None:
-            skipped.append(fname)
-            continue
-
         if mode == "year":
+            if year is None:
+                skipped.append(fname)
+                continue
             groups[str(year)].append(fname)
         elif mode == "decade":
+            if year is None:
+                skipped.append(fname)
+                continue
             groups[_year_to_decade_label(year)].append(fname)
-        else:  # all
+        else:  # all — include every PDF, even without a parseable year
             groups["all"].append(fname)
 
     return groups, skipped

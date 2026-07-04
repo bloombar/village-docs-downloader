@@ -38,3 +38,33 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# ---------------------------------------------------------------------------
+# Downloaded & generated documents
+# ---------------------------------------------------------------------------
+# Everything below can be re-created by re-running the download/merge scripts,
+# so it is kept out of version control. Delete these ignores if you ever want
+# to archive a snapshot of the corpus in git.
+
+# Download-script output directories (each holds a .manifest.json).
+# Re-generate with download_bot_minutes.py / download_croton_library_reports.py
+/bicycle-and-pedestrian-committee/
+/board-of-trustees/
+/comprehensive-planning-committee/
+/idea-advisory-committee/
+/library/
+/misc-documents/
+/planning-board/
+/resolutions/
+/zoning-board-of-appeals/
+
+# Merge-script output (created by merge_pdfs.py in every source directory)
+compiled/
+
+# Download manifests (track which URLs/doc IDs have already been fetched)
+.manifest.json
+
+# ---------------------------------------------------------------------------
+# Personal notes (analysis write-ups — not part of the tooling)
+# ---------------------------------------------------------------------------
+/notes/

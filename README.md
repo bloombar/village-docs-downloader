@@ -1,6 +1,45 @@
-# Village Docs — Python scripts
+# Village Docs
 
-This repository includes three small Python utilities for downloading public PDFs and merging them into compiled volumes.
+Tools for building a searchable corpus of public documents from a local
+municipality — the Village of Croton-on-Hudson, its boards and committees, and
+the Croton Free Library.
+
+## What this project does
+
+Local government generates a lot of public record — board and committee
+minutes, resolutions, budgets, comprehensive plans, zoning code — but it is
+scattered across paginated websites and document portals, one PDF at a time.
+This repository automates collecting that material and preparing it for
+analysis:
+
+1. **Download.** The scripts here scrape public document portals
+   ([eCode360](https://ecode360.com/) and the
+   [Croton Free Library reports page](https://www.crotonfreelibrary.org/reports))
+   and save every PDF locally, one directory per body (Board of Trustees,
+   Planning Board, Zoning Board of Appeals, etc.). A per-directory manifest
+   tracks what has already been fetched so runs are resumable.
+
+2. **Merge.** `merge_pdfs.py` compiles the many small PDFs in each directory
+   into a handful of large volumes (by year, by decade, or all-in-one),
+   splitting anything that grows past a size cap.
+
+3. **Analyze.** The merged volumes are uploaded to
+   [Google NotebookLM](https://notebooklm.google.com/), which caps how many
+   sources a notebook can hold — merging hundreds of individual minutes into a
+   few volumes is what makes the corpus fit. NotebookLM is then used to search
+   the documents and surface insights.
+
+High-level findings from that analysis are kept as personal write-ups in
+`notes/` (not tracked in this repository).
+
+### What's in version control
+
+Only the tooling — the three scripts, this README, and `.gitignore` — is
+tracked. The downloaded PDFs, the merged `compiled/` volumes, and the
+`.manifest.json` files are all reproducible by re-running the scripts, so they
+are git-ignored (see `.gitignore`). The manually-gathered source PDFs under
+`comprehensive-plans/` and `zoning-code/` are the exception: no script can
+regenerate them, so they remain tracked.
 
 ## Setup
 

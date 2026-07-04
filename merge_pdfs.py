@@ -268,6 +268,12 @@ def _merge_directory(
 
 
 def main() -> None:
+    """Parse CLI arguments and merge the selected directories.
+
+    Reads an optional ``--max-size MB`` flag, an optional target directory, and
+    an optional mode (``year``/``decade``/``all``) from argv. With no directory,
+    every category directory under the CWD that contains PDFs is processed.
+    """
     args = sys.argv[1:]
 
     # Parse --max-size flag

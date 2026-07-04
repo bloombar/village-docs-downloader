@@ -221,6 +221,12 @@ def _download_batch(
 
 
 def main() -> None:
+    """Parse the ecode360 URL from argv and download its PDFs.
+
+    Category URLs (?category=...) download that one category into a slug
+    directory; section URLs (no category) download every document for the type,
+    grouped by section heading with a per-section filename prefix.
+    """
     if len(sys.argv) != 2:
         sys.exit(
             "Usage: python download_bot_minutes.py URL\n"

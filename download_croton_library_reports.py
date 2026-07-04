@@ -52,6 +52,7 @@ HEADERS = {
 
 
 def sanitize_filename(name: str) -> str:
+    """Turn a document title into a safe filename ending in .pdf."""
     name = name.strip()
     name = re.sub(r'[<>:"/\\|?*]', "", name)
     name = re.sub(r"\s+", " ", name)
@@ -61,6 +62,7 @@ def sanitize_filename(name: str) -> str:
 
 
 def load_manifest(path: str) -> dict:
+    """Load the manifest of already-downloaded PDF URLs, or {} if none exists."""
     if os.path.exists(path):
         with open(path) as f:
             return json.load(f)
@@ -68,11 +70,13 @@ def load_manifest(path: str) -> dict:
 
 
 def save_manifest(manifest: dict, path: str) -> None:
+    """Persist the manifest to disk as indented JSON."""
     with open(path, "w") as f:
         json.dump(manifest, f, indent=2)
 
 
 def get_soup(url: str, session: requests.Session) -> BeautifulSoup:
+    """Fetch *url* and return its parsed BeautifulSoup document."""
     resp = session.get(url, headers=HEADERS, timeout=30)
     resp.raise_for_status()
     return BeautifulSoup(resp.text, "html.parser")
@@ -97,11 +101,13 @@ def merge_pager_href(current_url: str, href: str) -> str:
 
 
 def listing_url_for_type(tid: int) -> str:
+    """Build the /reports listing URL filtered to a single type id."""
     q = urlencode([("field_mr_type_target_id[]", str(tid))])
     return f"{REPORTS_URL}?{q}"
 
 
 def max_page_from_pager(soup: BeautifulSoup, page_url: str) -> int:
+    """Return the highest ?page= index linked in nav.pager, or 0 if unpaged."""
     pager = soup.select_one("nav.pager")
     if not pager:
         return 0
@@ -158,6 +164,7 @@ def find_document_links(soup: BeautifulSoup) -> list[tuple[str, str]]:
 
 
 def download_pdf(session: requests.Session, url: str, filepath: str) -> bool:
+    """Stream a single PDF to *filepath*. Returns True on success."""
     try:
         resp = session.get(url, headers=HEADERS, timeout=60, stream=True)
         resp.raise_for_status()
@@ -171,6 +178,12 @@ def download_pdf(session: requests.Session, url: str, filepath: str) -> bool:
 
 
 def main() -> None:
+    """Download every library report type into library/<subdir>/.
+
+    Iterates the type filters in TYPE_TID_TO_SUBDIR, walks each filtered
+    listing's pagination, downloads any PDFs not already in the manifest, and
+    records each new download so re-runs skip it.
+    """
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     manifest = load_manifest(MANIFEST_PATH)
     session = requests.Session()
